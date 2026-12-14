@@ -12,6 +12,7 @@ const VirtualJoystickScript = preload("res://scripts/virtual_joystick.gd")
 const TouchLookAreaScript = preload("res://scripts/touch_look_area.gd")
 
 var progress_label: Label
+var objective_label: Label
 var prompt_label: Label
 var message_label: Label
 var intro_overlay: ColorRect
@@ -41,7 +42,7 @@ func _build_status_panel(root: Control) -> void:
     panel.anchor_right = 1.0
     panel.offset_left = -352.0
     panel.offset_right = -22.0
-    panel.custom_minimum_size = Vector2(330.0, 94.0)
+    panel.custom_minimum_size = Vector2(330.0, 130.0)
     panel.add_theme_stylebox_override("panel", _panel_style(Color(0.012, 0.042, 0.068, 0.84), Color(0.18, 0.62, 0.78, 0.72)))
     root.add_child(panel)
     var stack := VBoxContainer.new()
@@ -60,6 +61,13 @@ func _build_status_panel(root: Control) -> void:
     progress_label.add_theme_font_size_override("font_size", 18)
     progress_label.add_theme_color_override("font_color", Color(0.88, 0.96, 1.0))
     stack.add_child(progress_label)
+    objective_label = Label.new()
+    objective_label.text_direction = Control.TEXT_DIRECTION_RTL
+    objective_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+    objective_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    objective_label.add_theme_font_size_override("font_size", 12)
+    objective_label.add_theme_color_override("font_color", Color(0.65, 0.83, 0.91))
+    stack.add_child(objective_label)
     var sub := Label.new()
     sub.text = "بعثة الإنقاذ ٠١ • القطاع المداري A-07"
     sub.text_direction = Control.TEXT_DIRECTION_RTL
@@ -257,6 +265,10 @@ func set_progress(restored: int, total: int) -> void:
 
 func set_prompt(value: String) -> void:
     prompt_label.text = value
+
+
+func set_objective(value: String) -> void:
+    objective_label.text = value
 
 
 func set_intro(show: bool) -> void:
