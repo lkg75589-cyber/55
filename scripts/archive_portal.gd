@@ -7,6 +7,7 @@ var _door_collision: CollisionShape3D
 
 
 func _ready() -> void:
+    add_to_group("archive_portal")
     name = "ArchivePortal"
     collision_layer = 1
     collision_mask = 1
