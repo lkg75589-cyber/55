@@ -4,12 +4,27 @@ var relay_id := 0
 var is_restored := false
 var _indicator: MeshInstance3D
 var _pulse_light: OmniLight3D
+var _ring: MeshInstance3D
+var _elapsed := 0.0
 
 
 func _ready() -> void:
     add_to_group("relay")
     _indicator = get_node_or_null("Indicator") as MeshInstance3D
     _pulse_light = get_node_or_null("PulseLight") as OmniLight3D
+    _ring = get_node_or_null("EnergyRing") as MeshInstance3D
+
+
+func _process(delta: float) -> void:
+    _elapsed += delta
+    if _ring != null:
+        _ring.rotate_y(delta * 0.9)
+        _ring.rotate_z(delta * 0.18)
+    if _indicator != null:
+        _indicator.position.y = 2.7 + sin(_elapsed * 1.65) * 0.12
+        _indicator.rotate_y(delta * 0.55)
+    if _pulse_light != null and not is_restored:
+        _pulse_light.light_energy = 1.1 + (sin(_elapsed * 2.1) + 1.0) * 0.35
 
 
 func can_activate() -> bool:
@@ -60,3 +75,11 @@ func activate() -> void:
         _pulse_light.light_color = Color(0.18, 1.0, 0.72)
         _pulse_light.light_energy = 4.0
         _pulse_light.omni_range = 16.0
+
+    if _ring != null:
+        var ring_material := StandardMaterial3D.new()
+        ring_material.albedo_color = Color(0.22, 0.95, 0.75)
+        ring_material.emission_enabled = true
+        ring_material.emission = Color(0.1, 1.0, 0.72)
+        ring_material.emission_energy_multiplier = 3.5
+        _ring.material_override = ring_material

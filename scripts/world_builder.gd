@@ -7,6 +7,9 @@ var _metal: StandardMaterial3D
 var _dark_metal: StandardMaterial3D
 var _floor_material: StandardMaterial3D
 var _light_material: StandardMaterial3D
+var _glass_material: StandardMaterial3D
+var _screen_material: StandardMaterial3D
+var _warning_material: StandardMaterial3D
 
 
 func _ready() -> void:
@@ -19,24 +22,45 @@ func _ready() -> void:
 func _create_materials() -> void:
     _metal = StandardMaterial3D.new()
     _metal.albedo_color = Color(0.12, 0.19, 0.25)
-    _metal.metallic = 0.82
-    _metal.roughness = 0.3
+    _metal.metallic = 0.84
+    _metal.roughness = 0.28
 
     _dark_metal = StandardMaterial3D.new()
-    _dark_metal.albedo_color = Color(0.025, 0.045, 0.064)
-    _dark_metal.metallic = 0.68
-    _dark_metal.roughness = 0.38
+    _dark_metal.albedo_color = Color(0.018, 0.038, 0.058)
+    _dark_metal.metallic = 0.76
+    _dark_metal.roughness = 0.34
 
     _floor_material = StandardMaterial3D.new()
-    _floor_material.albedo_color = Color(0.055, 0.09, 0.12)
-    _floor_material.metallic = 0.72
-    _floor_material.roughness = 0.48
+    _floor_material.albedo_color = Color(0.045, 0.078, 0.105)
+    _floor_material.metallic = 0.78
+    _floor_material.roughness = 0.42
 
     _light_material = StandardMaterial3D.new()
     _light_material.albedo_color = Color(0.12, 0.72, 0.94)
     _light_material.emission_enabled = true
     _light_material.emission = Color(0.025, 0.55, 0.95)
-    _light_material.emission_energy_multiplier = 2.1
+    _light_material.emission_energy_multiplier = 2.2
+
+    _glass_material = StandardMaterial3D.new()
+    _glass_material.albedo_color = Color(0.08, 0.34, 0.48, 0.24)
+    _glass_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    _glass_material.metallic = 0.25
+    _glass_material.roughness = 0.12
+    _glass_material.emission_enabled = true
+    _glass_material.emission = Color(0.015, 0.12, 0.2)
+    _glass_material.emission_energy_multiplier = 0.35
+
+    _screen_material = StandardMaterial3D.new()
+    _screen_material.albedo_color = Color(0.015, 0.16, 0.22)
+    _screen_material.emission_enabled = true
+    _screen_material.emission = Color(0.02, 0.6, 0.92)
+    _screen_material.emission_energy_multiplier = 1.8
+
+    _warning_material = StandardMaterial3D.new()
+    _warning_material.albedo_color = Color(0.85, 0.22, 0.08)
+    _warning_material.emission_enabled = true
+    _warning_material.emission = Color(1.0, 0.12, 0.025)
+    _warning_material.emission_energy_multiplier = 1.8
 
 
 func _build_station() -> void:
@@ -71,6 +95,13 @@ func _build_station() -> void:
             Vector3(0.08, 0.025, 1.35),
             _light_material
         )
+        _add_visual_box(
+            self,
+            "DeckInset_%02d" % index,
+            Vector3(0.0, 0.02, z - 0.9),
+            Vector3(12.0, 0.025, 0.055),
+            _dark_metal
+        )
 
     for side in [-1.0, 1.0]:
         for index in range(4):
@@ -90,7 +121,122 @@ func _build_station() -> void:
                 _light_material
             )
 
+    _build_window_bays()
+    _build_overhead_structure()
+    _build_control_consoles()
     _build_gate()
+
+
+func _build_window_bays() -> void:
+    for side in [-1.0, 1.0]:
+        for index in range(6):
+            var z := 16.0 - float(index) * 11.0
+            var pane := MeshInstance3D.new()
+            var pane_mesh := BoxMesh.new()
+            pane_mesh.size = Vector3(0.1, 4.5, 8.8)
+            pane.mesh = pane_mesh
+            pane.position = Vector3(side * 25.72, 4.6, z)
+            pane.material_override = _glass_material
+            add_child(pane)
+
+            for edge in [-1.0, 1.0]:
+                _add_visual_box(
+                    self,
+                    "WindowFrame_%s_%02d_%s" % [str(int(side)), index, str(int(edge))],
+                    Vector3(side * 25.62, 4.6, z + edge * 4.55),
+                    Vector3(0.48, 5.0, 0.25),
+                    _metal
+                )
+
+            _add_visual_box(
+                self,
+                "WindowSill_%s_%02d" % [str(int(side)), index],
+                Vector3(side * 25.58, 2.22, z),
+                Vector3(0.55, 0.25, 9.1),
+                _metal
+            )
+            _add_visual_box(
+                self,
+                "WindowHeader_%s_%02d" % [str(int(side)), index],
+                Vector3(side * 25.58, 6.95, z),
+                Vector3(0.55, 0.22, 9.1),
+                _metal
+            )
+
+
+func _build_overhead_structure() -> void:
+    for index in range(6):
+        var z := 18.0 - float(index) * 12.0
+        _add_static_box(
+            self,
+            "OverheadTruss_%02d" % index,
+            Vector3(0.0, 9.0, z),
+            Vector3(53.0, 0.55, 0.65),
+            _metal
+        )
+        _add_visual_box(
+            self,
+            "OverheadLight_%02d" % index,
+            Vector3(0.0, 8.62, z),
+            Vector3(8.0, 0.08, 0.16),
+            _light_material
+        )
+        var ceiling_light := OmniLight3D.new()
+        ceiling_light.position = Vector3(0.0, 8.0, z)
+        ceiling_light.light_color = Color(0.12, 0.58, 0.78)
+        ceiling_light.light_energy = 1.15
+        ceiling_light.omni_range = 15.0
+        add_child(ceiling_light)
+
+    for side in [-1.0, 1.0]:
+        _add_static_box(
+            self,
+            "UpperSideBeam_%s" % str(int(side)),
+            Vector3(side * 22.5, 8.4, -10.0),
+            Vector3(0.7, 0.7, 69.0),
+            _metal
+        )
+        _add_visual_box(
+            self,
+            "UpperSideLight_%s" % str(int(side)),
+            Vector3(side * 22.0, 8.0, -10.0),
+            Vector3(0.08, 0.08, 58.0),
+            _light_material
+        )
+
+
+func _build_control_consoles() -> void:
+    _build_console(Vector3(-10.0, 0.0, -18.0), "NAVIGATION")
+    _build_console(Vector3(10.0, 0.0, -18.0), "ARCHIVE")
+    _build_console(Vector3(-17.0, 0.0, -36.0), "LIFE SUPPORT")
+    _build_console(Vector3(17.0, 0.0, -36.0), "TELEMETRY")
+
+
+func _build_console(position: Vector3, label_text: String) -> void:
+    var console := Node3D.new()
+    console.position = position
+    add_child(console)
+
+    _add_static_box(console, "ConsoleBase", Vector3(0.0, 0.65, 0.0), Vector3(2.5, 1.3, 1.0), _dark_metal)
+    _add_visual_box(console, "ConsoleDisplay", Vector3(0.0, 1.48, -0.25), Vector3(2.15, 0.72, 0.12), _screen_material)
+    _add_visual_box(console, "ConsoleKeyboard", Vector3(0.0, 1.39, 0.3), Vector3(1.9, 0.08, 0.42), _metal)
+
+    var label := Label3D.new()
+    label.text = label_text
+    label.position = Vector3(0.0, 2.0, -0.42)
+    label.font_size = 22
+    label.modulate = Color(0.5, 0.86, 1.0)
+    label.outline_size = 6
+    console.add_child(label)
+
+    for index in range(3):
+        _add_visual_box(
+            console,
+            "StatusLED_%02d" % index,
+            Vector3(-0.65 + float(index) * 0.65, 1.82, -0.34),
+            Vector3(0.16, 0.045, 0.035),
+            _warning_material if index == 0 else _light_material
+        )
 
 
 func _build_gate() -> void:
@@ -98,6 +244,7 @@ func _build_gate() -> void:
     _add_static_box(self, "GateRightColumn", Vector3(5.2, 3.9, -43.5), Vector3(0.9, 7.8, 1.4), _metal)
     _add_static_box(self, "GateHeader", Vector3(0.0, 7.6, -43.5), Vector3(11.3, 0.9, 1.4), _metal)
     _add_visual_box(self, "GateLight", Vector3(0.0, 7.0, -42.72), Vector3(8.0, 0.13, 0.08), _light_material)
+    _add_visual_box(self, "GatePanel", Vector3(0.0, 3.6, -44.35), Vector3(8.6, 6.6, 0.18), _glass_material)
 
     var gate_light := OmniLight3D.new()
     gate_light.position = Vector3(0.0, 4.0, -42.0)
@@ -158,6 +305,7 @@ func _build_relays() -> void:
         relay.add_child(column)
 
         var ring := MeshInstance3D.new()
+        ring.name = "EnergyRing"
         var ring_mesh := TorusMesh.new()
         ring_mesh.inner_radius = 0.72
         ring_mesh.outer_radius = 0.82
@@ -206,19 +354,20 @@ func _build_relays() -> void:
 func _build_planet_and_stars() -> void:
     var planet := MeshInstance3D.new()
     var planet_mesh := SphereMesh.new()
-    planet_mesh.radius = 36.0
-    planet_mesh.height = 72.0
+    planet_mesh.radius = 43.0
+    planet_mesh.height = 86.0
     planet_mesh.radial_segments = 48
     planet_mesh.rings = 24
     planet.mesh = planet_mesh
-    planet.position = Vector3(70.0, 48.0, -152.0)
+    planet.position = Vector3(3.0, 47.0, -163.0)
 
     var planet_material := StandardMaterial3D.new()
-    planet_material.albedo_color = Color(0.035, 0.22, 0.34)
-    planet_material.roughness = 0.92
+    planet_material.albedo_color = Color(0.025, 0.2, 0.33)
+    planet_material.roughness = 0.88
+    planet_material.metallic = 0.06
     planet_material.emission_enabled = true
-    planet_material.emission = Color(0.012, 0.045, 0.08)
-    planet_material.emission_energy_multiplier = 0.7
+    planet_material.emission = Color(0.009, 0.042, 0.075)
+    planet_material.emission_energy_multiplier = 0.85
     planet.material_override = planet_material
     add_child(planet)
 
@@ -234,14 +383,14 @@ func _build_planet_and_stars() -> void:
     var multi_mesh := MultiMesh.new()
     multi_mesh.transform_format = MultiMesh.TRANSFORM_3D
     multi_mesh.mesh = star_mesh
-    multi_mesh.instance_count = 180
+    multi_mesh.instance_count = 220
     var rng := RandomNumberGenerator.new()
     rng.seed = 271828
     for index in range(multi_mesh.instance_count):
         var location := Vector3(
             rng.randf_range(-135.0, 135.0),
-            rng.randf_range(18.0, 115.0),
-            rng.randf_range(-190.0, 45.0)
+            rng.randf_range(20.0, 125.0),
+            rng.randf_range(-225.0, -95.0)
         )
         var scale := rng.randf_range(0.45, 1.8)
         multi_mesh.set_instance_transform(
@@ -259,7 +408,7 @@ func _add_static_box(
     parent: Node3D,
     node_name: String,
     position: Vector3,
-    size: Vector3,
+    box_size: Vector3,
     material: Material
 ) -> StaticBody3D:
     var body := StaticBody3D.new()
@@ -268,14 +417,14 @@ func _add_static_box(
 
     var mesh_instance := MeshInstance3D.new()
     var box_mesh := BoxMesh.new()
-    box_mesh.size = size
+    box_mesh.size = box_size
     mesh_instance.mesh = box_mesh
     mesh_instance.material_override = material
     body.add_child(mesh_instance)
 
     var collision := CollisionShape3D.new()
     var box_shape := BoxShape3D.new()
-    box_shape.size = size
+    box_shape.size = box_size
     collision.shape = box_shape
     body.add_child(collision)
 
@@ -287,13 +436,13 @@ func _add_visual_box(
     parent: Node3D,
     node_name: String,
     position: Vector3,
-    size: Vector3,
+    box_size: Vector3,
     material: Material
 ) -> MeshInstance3D:
     var visual := MeshInstance3D.new()
     visual.name = node_name
     var mesh := BoxMesh.new()
-    mesh.size = size
+    mesh.size = box_size
     visual.mesh = mesh
     visual.position = position
     visual.material_override = material

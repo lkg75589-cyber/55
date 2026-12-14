@@ -3,10 +3,12 @@ extends Node3D
 const PlayerController = preload("res://scripts/player_controller.gd")
 const WorldBuilder = preload("res://scripts/world_builder.gd")
 const GameHUD = preload("res://scripts/game_hud.gd")
+const AudioDirector = preload("res://scripts/audio_director.gd")
 
 var player: CharacterBody3D
 var world: Node3D
 var hud: CanvasLayer
+var audio: Node
 var mission_director: Node
 var started := false
 var completed := false
@@ -21,17 +23,29 @@ func _ready() -> void:
     world.name = "ArcadiaStation"
     add_child(world)
 
+    audio = AudioDirector.new()
+    audio.name = "AudioDirector"
+    add_child(audio)
+
     player = PlayerController.new()
     player.name = "Explorer"
     player.position = Vector3(0.0, 0.12, 16.0)
     add_child(player)
     player.interact_requested.connect(_on_interact_requested)
     player.scan_requested.connect(_on_scan_requested)
+    player.footstep_requested.connect(audio.play_footstep)
 
     hud = GameHUD.new()
     add_child(hud)
     hud.set_progress(0, 3)
     hud.set_intro(true)
+    hud.start_requested.connect(_start_expedition)
+    hud.movement_changed.connect(player.set_touch_movement)
+    hud.look_changed.connect(player.rotate_from_touch)
+    hud.jump_pressed.connect(player.request_jump)
+    hud.sprint_changed.connect(player.set_touch_sprint)
+    hud.scan_pressed.connect(player.request_scan)
+    hud.interact_pressed.connect(player.request_interact)
 
     player.set_game_active(false)
 
@@ -47,10 +61,16 @@ func _process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
     if not started and event is InputEventKey and event.pressed and not event.echo:
         if event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER:
-            started = true
-            hud.set_intro(false)
-            hud.show_message("SIGNAL ACQUIRED  //  EXPEDITION STARTED")
-            player.set_game_active(true)
+            _start_expedition()
+
+
+func _start_expedition() -> void:
+    if started:
+        return
+    started = true
+    hud.set_intro(false)
+    hud.show_message("SIGNAL ACQUIRED  //  EXPEDITION STARTED")
+    player.set_game_active(true)
 
 
 func _on_interact_requested(target: Object) -> void:
@@ -63,11 +83,13 @@ func _on_interact_requested(target: Object) -> void:
     if progress < 0:
         var next_id := int(mission_director.call("GetNextRelayId"))
         hud.show_message("POWER ROUTE LOCKED  //  NEXT RELAY: " + str(next_id).pad_zeros(2))
+        audio.play_locked()
         return
 
     target.call("activate")
     hud.set_progress(progress, 3)
     hud.show_message("RELAY " + str(relay_id).pad_zeros(2) + "  //  GRID SYNCHRONIZED")
+    audio.play_relay()
 
     if bool(mission_director.call("IsComplete")):
         completed = true
@@ -87,6 +109,7 @@ func _on_scan_requested() -> void:
             relay.call("reveal", strength)
             visible_count += 1
     hud.show_message("SCAN PULSE  //  " + str(visible_count) + " SIGNALS MAPPED")
+    audio.play_scan()
 
 
 func _configure_environment() -> void:
@@ -94,28 +117,36 @@ func _configure_environment() -> void:
     var environment := Environment.new()
     var sky := Sky.new()
     var sky_material := ProceduralSkyMaterial.new()
-    sky_material.sky_top_color = Color(0.012, 0.035, 0.085)
-    sky_material.sky_horizon_color = Color(0.075, 0.17, 0.25)
-    sky_material.ground_bottom_color = Color(0.006, 0.012, 0.025)
-    sky_material.ground_horizon_color = Color(0.035, 0.075, 0.11)
+    sky_material.sky_top_color = Color(0.008, 0.025, 0.066)
+    sky_material.sky_horizon_color = Color(0.055, 0.15, 0.23)
+    sky_material.ground_bottom_color = Color(0.004, 0.009, 0.02)
+    sky_material.ground_horizon_color = Color(0.025, 0.06, 0.1)
     sky.sky_material = sky_material
 
     environment.background_mode = Environment.BG_SKY
     environment.sky = sky
     environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-    environment.ambient_light_energy = 0.7
+    environment.ambient_light_energy = 0.72
     environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
     environment.glow_enabled = true
-    environment.glow_intensity = 0.65
+    environment.glow_intensity = 0.68
+    environment.glow_bloom = 0.12
     environment.fog_enabled = true
-    environment.fog_light_color = Color(0.12, 0.23, 0.31)
-    environment.fog_density = 0.0018
+    environment.fog_light_color = Color(0.1, 0.21, 0.3)
+    environment.fog_density = 0.0017
     world_environment.environment = environment
     add_child(world_environment)
 
     var key_light := DirectionalLight3D.new()
     key_light.rotation_degrees = Vector3(-38.0, -28.0, 0.0)
-    key_light.light_color = Color(0.63, 0.79, 1.0)
+    key_light.light_color = Color(0.61, 0.78, 1.0)
     key_light.light_energy = 1.15
     key_light.shadow_enabled = true
     add_child(key_light)
+
+    var fill_light := OmniLight3D.new()
+    fill_light.position = Vector3(0.0, 7.0, -6.0)
+    fill_light.light_color = Color(0.09, 0.42, 0.61)
+    fill_light.light_energy = 1.4
+    fill_light.omni_range = 34.0
+    add_child(fill_light)

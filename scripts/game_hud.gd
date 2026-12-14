@@ -145,6 +145,7 @@ func _clear_message() -> void:
 
 func show_complete() -> void:
     intro_overlay.visible = true
+    touch_controls.visible = false
     intro_overlay.color = Color(0.008, 0.035, 0.045, 0.94)
     for child in intro_center.get_children():
         child.queue_free()
