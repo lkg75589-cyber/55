@@ -1,0 +1,4 @@
+/* CODEVERSE shared stylesheet */
+:root{--bg:#080d18;--panel:#101a2b;--line:#24344d;--text:#edf4ff;--muted:#9aacc5;--cyan:#55d6ff}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+button,input{font:inherit}button{cursor:pointer}
