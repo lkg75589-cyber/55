@@ -33,8 +33,8 @@ func can_activate() -> bool:
 
 func get_interaction_text() -> String:
     if is_restored:
-        return "RELAY ONLINE"
-    return "E  //  SYNCHRONIZE POWER RELAY"
+        return "✓ تمت مزامنة مصفوفة الطاقة"
+    return "◎ وجّه المؤشر واضغط «استخدم» لمزامنة الطاقة"
 
 
 func reveal(strength: float = 0.7) -> void:
