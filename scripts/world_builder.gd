@@ -1,6 +1,7 @@
 extends Node3D
 
 const RelayCore = preload("res://scripts/relay_core.gd")
+const ArchivePortalScript = preload("res://scripts/archive_portal.gd")
 const ENERGY_SHADER = preload("res://shaders/energy_surface.gdshader")
 
 var _metal: StandardMaterial3D
@@ -270,7 +271,10 @@ func _build_gate() -> void:
     _add_static_box(self, "GateRightColumn", Vector3(5.2, 3.9, -112.0), Vector3(0.9, 7.8, 1.4), _metal)
     _add_static_box(self, "GateHeader", Vector3(0.0, 7.6, -112.0), Vector3(11.3, 0.9, 1.4), _metal)
     _add_visual_box(self, "GateLight", Vector3(0.0, 7.0, -111.22), Vector3(8.0, 0.13, 0.08), _light_material)
-    _add_visual_box(self, "GatePanel", Vector3(0.0, 3.6, -112.85), Vector3(8.6, 6.6, 0.18), _glass_material)
+    var archive_portal := StaticBody3D.new()
+    archive_portal.set_script(ArchivePortalScript)
+    archive_portal.position = Vector3(0.0, 0.0, -112.85)
+    add_child(archive_portal)
 
     var gate_light := OmniLight3D.new()
     gate_light.position = Vector3(0.0, 4.0, -110.5)
@@ -278,6 +282,12 @@ func _build_gate() -> void:
     gate_light.light_energy = 3.0
     gate_light.omni_range = 18.0
     add_child(gate_light)
+
+
+func unlock_archive() -> void:
+    var archive_portal := get_node_or_null("ArchivePortal")
+    if archive_portal != null:
+        archive_portal.call("unlock")
 
 
 func _build_relays() -> void:
