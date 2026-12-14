@@ -64,30 +64,30 @@ func _create_materials() -> void:
 
 
 func _build_station() -> void:
-    _add_static_box(self, "MainDeck", Vector3(0.0, -0.38, -10.0), Vector3(54.0, 0.76, 72.0), _floor_material)
-    _add_static_box(self, "LeftGuardRail", Vector3(-26.3, 0.82, -10.0), Vector3(0.42, 2.4, 72.0), _dark_metal)
-    _add_static_box(self, "RightGuardRail", Vector3(26.3, 0.82, -10.0), Vector3(0.42, 2.4, 72.0), _dark_metal)
+    _add_static_box(self, "MainDeck", Vector3(0.0, -0.38, -44.0), Vector3(68.0, 0.76, 150.0), _floor_material)
+    _add_static_box(self, "LeftGuardRail", Vector3(-33.2, 0.82, -44.0), Vector3(0.42, 2.4, 150.0), _dark_metal)
+    _add_static_box(self, "RightGuardRail", Vector3(33.2, 0.82, -44.0), Vector3(0.42, 2.4, 150.0), _dark_metal)
 
     for side in [-1.0, 1.0]:
-        for index in range(8):
-            var z := 20.0 - float(index) * 8.2
+        for index in range(14):
+            var z := 20.0 - float(index) * 10.2
             _add_static_box(
                 self,
                 "Support_%s_%02d" % [str(int(side)), index],
-                Vector3(side * 23.8, 4.0, z),
+                Vector3(side * 30.5, 4.0, z),
                 Vector3(0.85, 8.0, 0.85),
                 _metal
             )
             _add_visual_box(
                 self,
                 "SupportLight_%s_%02d" % [str(int(side)), index],
-                Vector3(side * 23.8, 6.5, z),
+                Vector3(side * 30.5, 6.5, z),
                 Vector3(0.14, 1.0, 0.14),
                 _light_material
             )
 
-    for index in range(15):
-        var z := 19.0 - float(index) * 4.0
+    for index in range(30):
+        var z := 22.0 - float(index) * 4.8
         _add_visual_box(
             self,
             "DeckMarker_%02d" % index,
@@ -104,19 +104,19 @@ func _build_station() -> void:
         )
 
     for side in [-1.0, 1.0]:
-        for index in range(4):
-            var z := -3.0 - float(index) * 10.0
+        for index in range(7):
+            var z := -3.0 - float(index) * 15.0
             _add_static_box(
                 self,
                 "ServicePillar_%s_%02d" % [str(int(side)), index],
-                Vector3(side * 19.0, 2.6, z),
+                Vector3(side * 27.0, 2.6, z),
                 Vector3(2.0, 5.2, 2.0),
                 _dark_metal
             )
             _add_visual_box(
                 self,
                 "PillarStrip_%s_%02d" % [str(int(side)), index],
-                Vector3(side * 19.0, 2.7, z - 1.02),
+                Vector3(side * 27.0, 2.7, z - 1.02),
                 Vector3(0.12, 3.0, 0.06),
                 _light_material
             )
@@ -124,18 +124,20 @@ func _build_station() -> void:
     _build_window_bays()
     _build_overhead_structure()
     _build_control_consoles()
+    _build_sector_arches()
+    _build_service_props()
     _build_gate()
 
 
 func _build_window_bays() -> void:
     for side in [-1.0, 1.0]:
-        for index in range(6):
-            var z := 16.0 - float(index) * 11.0
+        for index in range(13):
+            var z := 20.0 - float(index) * 10.5
             var pane := MeshInstance3D.new()
             var pane_mesh := BoxMesh.new()
             pane_mesh.size = Vector3(0.1, 4.5, 8.8)
             pane.mesh = pane_mesh
-            pane.position = Vector3(side * 25.72, 4.6, z)
+            pane.position = Vector3(side * 32.72, 4.6, z)
             pane.material_override = _glass_material
             add_child(pane)
 
@@ -143,7 +145,7 @@ func _build_window_bays() -> void:
                 _add_visual_box(
                     self,
                     "WindowFrame_%s_%02d_%s" % [str(int(side)), index, str(int(edge))],
-                    Vector3(side * 25.62, 4.6, z + edge * 4.55),
+                    Vector3(side * 32.62, 4.6, z + edge * 4.55),
                     Vector3(0.48, 5.0, 0.25),
                     _metal
                 )
@@ -151,22 +153,22 @@ func _build_window_bays() -> void:
             _add_visual_box(
                 self,
                 "WindowSill_%s_%02d" % [str(int(side)), index],
-                Vector3(side * 25.58, 2.22, z),
+                Vector3(side * 32.58, 2.22, z),
                 Vector3(0.55, 0.25, 9.1),
                 _metal
             )
             _add_visual_box(
                 self,
                 "WindowHeader_%s_%02d" % [str(int(side)), index],
-                Vector3(side * 25.58, 6.95, z),
+                Vector3(side * 32.58, 6.95, z),
                 Vector3(0.55, 0.22, 9.1),
                 _metal
             )
 
 
 func _build_overhead_structure() -> void:
-    for index in range(6):
-        var z := 18.0 - float(index) * 12.0
+    for index in range(14):
+        var z := 18.0 - float(index) * 10.8
         _add_static_box(
             self,
             "OverheadTruss_%02d" % index,
@@ -192,24 +194,26 @@ func _build_overhead_structure() -> void:
         _add_static_box(
             self,
             "UpperSideBeam_%s" % str(int(side)),
-            Vector3(side * 22.5, 8.4, -10.0),
-            Vector3(0.7, 0.7, 69.0),
+            Vector3(side * 30.5, 8.4, -44.0),
+            Vector3(0.7, 0.7, 146.0),
             _metal
         )
         _add_visual_box(
             self,
             "UpperSideLight_%s" % str(int(side)),
-            Vector3(side * 22.0, 8.0, -10.0),
-            Vector3(0.08, 0.08, 58.0),
+            Vector3(side * 30.0, 8.0, -44.0),
+            Vector3(0.08, 0.08, 132.0),
             _light_material
         )
 
 
 func _build_control_consoles() -> void:
-    _build_console(Vector3(-10.0, 0.0, -18.0), "NAVIGATION")
-    _build_console(Vector3(10.0, 0.0, -18.0), "ARCHIVE")
-    _build_console(Vector3(-17.0, 0.0, -36.0), "LIFE SUPPORT")
-    _build_console(Vector3(17.0, 0.0, -36.0), "TELEMETRY")
+    _build_console(Vector3(-12.0, 0.0, -8.0), "COMMAND")
+    _build_console(Vector3(12.0, 0.0, -8.0), "COMMS")
+    _build_console(Vector3(-17.0, 0.0, -42.0), "LIFE SUPPORT")
+    _build_console(Vector3(17.0, 0.0, -42.0), "NAVIGATION")
+    _build_console(Vector3(-16.0, 0.0, -82.0), "CARGO CONTROL")
+    _build_console(Vector3(16.0, 0.0, -82.0), "ARCHIVE ACCESS")
 
 
 func _build_console(position: Vector3, label_text: String) -> void:
@@ -239,15 +243,36 @@ func _build_console(position: Vector3, label_text: String) -> void:
         )
 
 
+
+func _build_sector_arches() -> void:
+    for index in range(2):
+        var z := -38.0 - float(index) * 42.0
+        _add_static_box(self, "SectorGateLeft_%02d" % index, Vector3(-29.2, 4.1, z), Vector3(0.9, 8.2, 1.5), _metal)
+        _add_static_box(self, "SectorGateRight_%02d" % index, Vector3(29.2, 4.1, z), Vector3(0.9, 8.2, 1.5), _metal)
+        _add_static_box(self, "SectorGateTop_%02d" % index, Vector3(0.0, 8.0, z), Vector3(59.0, 0.6, 1.5), _metal)
+        _add_visual_box(self, "SectorGateLight_%02d" % index, Vector3(0.0, 7.55, z - 0.82), Vector3(14.0, 0.12, 0.08), _light_material)
+        _add_visual_box(self, "SectorGateWarning_%02d" % index, Vector3(0.0, 0.22, z), Vector3(12.0, 0.035, 1.2), _warning_material)
+
+
+func _build_service_props() -> void:
+    for zone in range(3):
+        var center_z := -14.0 - float(zone) * 42.0
+        for side in [-1.0, 1.0]:
+            var crate_pos := Vector3(side * 27.0, 1.0, center_z - 10.0)
+            _add_static_box(self, "ServiceCrate_%02d_%s" % [zone, str(int(side))], crate_pos, Vector3(3.0, 2.0, 3.2), _dark_metal)
+            _add_visual_box(self, "CrateMark_%02d_%s" % [zone, str(int(side))], crate_pos + Vector3(0.0, 0.12, -1.62), Vector3(1.7, 0.08, 0.06), _warning_material)
+            _add_visual_box(self, "CableRun_%02d_%s" % [zone, str(int(side))], Vector3(side * 31.3, 1.9, center_z), Vector3(0.16, 0.16, 25.0), _light_material)
+
+
 func _build_gate() -> void:
-    _add_static_box(self, "GateLeftColumn", Vector3(-5.2, 3.9, -43.5), Vector3(0.9, 7.8, 1.4), _metal)
-    _add_static_box(self, "GateRightColumn", Vector3(5.2, 3.9, -43.5), Vector3(0.9, 7.8, 1.4), _metal)
-    _add_static_box(self, "GateHeader", Vector3(0.0, 7.6, -43.5), Vector3(11.3, 0.9, 1.4), _metal)
-    _add_visual_box(self, "GateLight", Vector3(0.0, 7.0, -42.72), Vector3(8.0, 0.13, 0.08), _light_material)
-    _add_visual_box(self, "GatePanel", Vector3(0.0, 3.6, -44.35), Vector3(8.6, 6.6, 0.18), _glass_material)
+    _add_static_box(self, "GateLeftColumn", Vector3(-5.2, 3.9, -112.0), Vector3(0.9, 7.8, 1.4), _metal)
+    _add_static_box(self, "GateRightColumn", Vector3(5.2, 3.9, -112.0), Vector3(0.9, 7.8, 1.4), _metal)
+    _add_static_box(self, "GateHeader", Vector3(0.0, 7.6, -112.0), Vector3(11.3, 0.9, 1.4), _metal)
+    _add_visual_box(self, "GateLight", Vector3(0.0, 7.0, -111.22), Vector3(8.0, 0.13, 0.08), _light_material)
+    _add_visual_box(self, "GatePanel", Vector3(0.0, 3.6, -112.85), Vector3(8.6, 6.6, 0.18), _glass_material)
 
     var gate_light := OmniLight3D.new()
-    gate_light.position = Vector3(0.0, 4.0, -42.0)
+    gate_light.position = Vector3(0.0, 4.0, -110.5)
     gate_light.light_color = Color(0.1, 0.56, 1.0)
     gate_light.light_energy = 3.0
     gate_light.omni_range = 18.0
