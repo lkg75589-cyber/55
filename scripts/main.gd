@@ -12,6 +12,7 @@ var audio: Node
 var mission_director: Node
 var started := false
 var completed := false
+var archive_unlocked := false
 var signal_accelerator: Object
 
 
@@ -38,6 +39,7 @@ func _ready() -> void:
     hud = GameHUD.new()
     add_child(hud)
     hud.set_progress(0, 3)
+    hud.set_objective("الهدف: افحص مصفوفة الطاقة الغربية.")
     hud.set_intro(true)
     hud.start_requested.connect(_start_expedition)
     hud.movement_changed.connect(player.set_touch_movement)
@@ -69,12 +71,26 @@ func _start_expedition() -> void:
         return
     started = true
     hud.set_intro(false)
-    hud.show_message("تم الاتصال بالمحطة. ابدأ بفحص قطاع القيادة.")
+    hud.set_objective("الهدف: اعثر على مصفوفة الطاقة الغربية.")
+    hud.show_message("تم الاتصال بالمحطة. سجلّ الطاقم محذوف، وإشارة غامضة تنبعث من الأرشيف.")
     player.set_game_active(true)
 
 
 func _on_interact_requested(target: Object) -> void:
     if completed or target == null:
+        return
+
+    if target.is_in_group("archive_portal"):
+        if not bool(target.call("is_unlocked")):
+            hud.show_message("الأرشيف مغلق. شغّل مصفوفات الطاقة الثلاث أولاً.")
+            audio.play_locked()
+            return
+        target.call("open_archive")
+        completed = true
+        hud.set_prompt("")
+        hud.set_objective("اكتملت المهمة.")
+        hud.show_complete()
+        player.set_game_active(false)
         return
 
     var relay_id := int(target.get("relay_id"))
@@ -88,6 +104,13 @@ func _on_interact_requested(target: Object) -> void:
 
     target.call("activate")
     hud.set_progress(progress, 3)
+    match progress:
+        1:
+            hud.set_objective("الهدف التالي: مصفوفة الطاقة الشرقية.")
+        2:
+            hud.set_objective("الهدف التالي: قلب المفاعل العميق.")
+        3:
+            hud.set_objective("الهدف التالي: اتجه إلى بوابة الأرشيف المركزي.")
     var clue := ""
     match relay_id:
         1:
@@ -99,11 +122,11 @@ func _on_interact_requested(target: Object) -> void:
     hud.show_message("تم تشغيل المصفوفة " + str(relay_id).pad_zeros(2) + "\n" + clue)
     audio.play_relay()
 
-    if bool(mission_director.call("is_complete")):
-        completed = true
-        hud.set_prompt("")
-        hud.show_complete()
-        player.set_game_active(false)
+    if bool(mission_director.call("is_complete")) and not archive_unlocked:
+        archive_unlocked = true
+        world.call("unlock_archive")
+        hud.set_objective("تم فتح الطريق. اتجه إلى بوابة الأرشيف في نهاية المحطة.")
+        hud.show_message("تمت استعادة الطاقة. البوابة المركزية فُتحت، لكن الإشارة ما زالت تعمل.")
 
 
 func _on_scan_requested() -> void:
