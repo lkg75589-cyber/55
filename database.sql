@@ -1,0 +1,12 @@
+-- SQL: relational storage schema (PostgreSQL)
+CREATE TABLE IF NOT EXISTS students (
+  id BIGSERIAL PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS quiz_results (
+  id BIGSERIAL PRIMARY KEY,
+  student_id BIGINT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  score NUMERIC(5,2) NOT NULL CHECK (score >= 0 AND score <= 100),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
