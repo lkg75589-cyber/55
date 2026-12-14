@@ -78,10 +78,10 @@ func _on_interact_requested(target: Object) -> void:
         return
 
     var relay_id := int(target.get("relay_id"))
-    var progress := int(mission_director.call("RegisterRelay", relay_id))
+    var progress := int(mission_director.call("register_relay", relay_id))
 
     if progress < 0:
-        var next_id := int(mission_director.call("GetNextRelayId"))
+        var next_id := int(mission_director.call("get_next_relay_id"))
         hud.show_message("POWER ROUTE LOCKED  //  NEXT RELAY: " + str(next_id).pad_zeros(2))
         audio.play_locked()
         return
@@ -91,7 +91,7 @@ func _on_interact_requested(target: Object) -> void:
     hud.show_message("RELAY " + str(relay_id).pad_zeros(2) + "  //  GRID SYNCHRONIZED")
     audio.play_relay()
 
-    if bool(mission_director.call("IsComplete")):
+    if bool(mission_director.call("is_complete")):
         completed = true
         hud.set_prompt("")
         hud.show_complete()

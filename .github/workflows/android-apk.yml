@@ -8,12 +8,11 @@ on:
     paths:
       - "project.godot"
       - "export_presets.cfg"
-      - "EchoesOfArcadia.csproj"
-      - "global.json"
       - "scenes/**"
       - "scripts/**"
       - "shaders/**"
       - "data/**"
+      - "tools/mission-route/**"
       - ".github/workflows/android-apk.yml"
   workflow_dispatch:
 
@@ -25,8 +24,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
-      DOTNET_CLI_TELEMETRY_OPTOUT: "true"
-      DOTNET_NOLOGO: "true"
       GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
       GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
 
@@ -39,11 +36,6 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-
-      - name: Install .NET 10
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: "10.0.x"
 
       - name: Install Android SDK
         uses: android-actions/setup-android@v3
@@ -61,17 +53,14 @@ jobs:
             "ndk;29.0.14206865" \
             "cmake;3.22.1"
 
-      - name: Install .NET Android workload
-        run: dotnet workload install android
-
-      - name: Install Godot 4.8 .NET and matching export templates
+      - name: Install Godot 4.8 standard engine and export templates
         uses: chickensoft-games/setup-godot@v2
         with:
           version: 4.8.0
-          use-dotnet: true
+          use-dotnet: false
           include-templates: true
 
-      - name: Configure Android export and debug signing
+      - name: Configure Android SDK and debug signing
         run: |
           mkdir -p "${HOME}/.config/godot" build
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=${RUNNER_TEMP}/echoes-debug.keystore" >> "${GITHUB_ENV}"
@@ -91,16 +80,26 @@ jobs:
             -keypass "${GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD}" \
             -dname "CN=Android Debug,O=Android,C=US"
 
-      - name: Import Godot project and build C# scripts
+      - name: Generate deterministic relay route
         run: |
-          godot --headless --editor --path . --build-solutions --quit
-          dotnet build EchoesOfArcadia.csproj --configuration Release
+          cargo run --manifest-path tools/mission-route/Cargo.toml -- data/mission_manifest.json data/mission_route.json
+          git diff --exit-code -- data/mission_route.json
 
-      - name: Export arm64 Android APK
+      - name: Import project and validate GDScript
+        run: |
+          godot --headless --editor --path . --quit
+          godot --headless --path . --quit-after 5
+
+      - name: Export ARM64 Android APK
         run: |
           godot --headless --path . --export-debug "Android" build/EchoesOfArcadia.apk
           test -s build/EchoesOfArcadia.apk
           unzip -t build/EchoesOfArcadia.apk
+          if unzip -l build/EchoesOfArcadia.apk | grep -E 'MissionDirector\.cs|EchoesOfArcadia\.dll'; then
+            echo "The mobile APK must not contain the optional desktop C# implementation."
+            exit 1
+          fi
+          "${ANDROID_HOME}/build-tools/36.1.0/aapt" dump badging build/EchoesOfArcadia.apk
 
       - name: Upload installable APK
         uses: actions/upload-artifact@v4

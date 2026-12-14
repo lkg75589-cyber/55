@@ -3,7 +3,16 @@ name: Godot project validation
 on:
   push:
     branches:
+      - main
       - game/echoes-of-arcadia
+    paths:
+      - "project.godot"
+      - "scenes/**"
+      - "scripts/**"
+      - "shaders/**"
+      - "data/**"
+      - "tools/mission-route/**"
+      - ".github/workflows/godot-check.yml"
   pull_request:
     branches:
       - game/echoes-of-arcadia
@@ -14,27 +23,16 @@ permissions:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Check out project
         uses: actions/checkout@v4
 
-      - name: Install .NET SDK
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: 10.0.x
-
-      - name: Install Godot 4.8 .NET
+      - name: Install Godot 4.8 standard engine
         uses: chickensoft-games/setup-godot@v2
         with:
           version: 4.8.0
-          use-dotnet: true
-
-      - name: Generate Godot C# project files
-        run: godot --headless --editor --path . --build-solutions --quit
-
-      - name: Build Godot project
-        run: dotnet build EchoesOfArcadia.csproj --configuration Release
+          use-dotnet: false
 
       - name: Install stable Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -45,5 +43,13 @@ jobs:
       - name: Confirm mission route is deterministic
         run: git diff --exit-code -- data/mission_route.json
 
-      - name: Boot the game headlessly
-        run: godot --headless --path . --quit-after 3
+      - name: Import project and validate GDScript
+        run: |
+          godot --headless --editor --path . --quit
+          godot --headless --path . --quit-after 5
+
+      - name: Confirm Android runtime has no C# dependencies
+        run: |
+          ! grep -q 'C#' project.godot
+          ! grep -q 'MissionDirector.cs' scenes/main.tscn
+          test -f scripts/mission_director.gd
