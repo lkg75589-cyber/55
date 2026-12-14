@@ -1,23 +1,39 @@
 {
   "mission_id": "ARCADIA-EXPEDITION-01",
-  "title": "Restore the orbital power grid",
+  "title": "استعادة محطة أركاديا",
   "required_relays": 3,
-  "start_position": [0.0, 0.0, 16.0],
+  "start_position": [
+    0,
+    0,
+    22
+  ],
   "relays": [
     {
       "id": 1,
-      "name": "WEST ARRAY",
-      "position": [-12.0, 0.0, -11.0]
+      "name": "مصفوفة الطاقة الغربية",
+      "position": [
+        -20,
+        0,
+        -18
+      ]
     },
     {
       "id": 2,
-      "name": "DEEP ARRAY",
-      "position": [0.0, 0.0, -27.0]
+      "name": "مصفوفة الطاقة الشرقية",
+      "position": [
+        20,
+        0,
+        -58
+      ]
     },
     {
       "id": 3,
-      "name": "EAST ARRAY",
-      "position": [12.0, 0.0, -11.0]
+      "name": "قلب المفاعل العميق",
+      "position": [
+        0,
+        0,
+        -103
+      ]
     }
   ]
 }
