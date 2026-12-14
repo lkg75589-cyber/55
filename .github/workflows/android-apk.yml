@@ -29,7 +29,6 @@ jobs:
       DOTNET_NOLOGO: "true"
       GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
       GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
-      GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ runner.temp }}/echoes-debug.keystore
 
     steps:
       - name: Check out game source
@@ -73,6 +72,8 @@ jobs:
       - name: Configure Android export and debug signing
         run: |
           mkdir -p "${HOME}/.config/godot" build
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=${RUNNER_TEMP}/echoes-debug.keystore" >> "${GITHUB_ENV}"
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH="${RUNNER_TEMP}/echoes-debug.keystore"
           cat > "${HOME}/.config/godot/editor_settings-4.8.tres" <<EOF
           [gd_resource type="EditorSettings" format=3]
 
