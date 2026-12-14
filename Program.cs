@@ -1,19 +1,26 @@
-// C#: ASP.NET Core API gateway
-using System.Net.Http.Json;
+using Npgsql;
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
+    policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod()));
 builder.Services.AddHttpClient();
 var app = builder.Build();
-app.MapGet("/health", () => Results.Ok(new { service="gateway-csharp", status="ok" }));
-app.MapPost("/api/students", async (Student input, IHttpClientFactory clients) => {
-    if (string.IsNullOrWhiteSpace(input.Name)) return Results.BadRequest(new { error="Name required" });
-    var client = clients.CreateClient();
-    var analyticsUrl = Environment.GetEnvironmentVariable("PYTHON_ANALYTICS_URL");
-    object analysis = new { note="Analytics service not configured" };
-    if (!string.IsNullOrWhiteSpace(analyticsUrl)) {
-        try { analysis = await client.GetFromJsonAsync<object>($"{analyticsUrl}/health") ?? analysis; }
-        catch { analysis = new { note="Analytics service unavailable" }; }
-    }
-    return Results.Ok(new { student=input.Name, saved=false, gateway="C#", analytics=analysis });
+app.UseCors();
+var connectionString = Environment.GetEnvironmentVariable("DATABASE_URL")
+    ?? "Host=localhost;Port=5432;Database=codeverse;Username=codeverse;Password=change-me";
+app.MapGet("/health", () => Results.Ok(new { service = "CODEVERSE C# API", status = "ok" }));
+app.MapPost("/api/students", async (StudentRequest input) =>
+{
+    if (string.IsNullOrWhiteSpace(input.Name) || input.Name.Trim().Length > 120)
+        return Results.BadRequest(new { error = "Name must contain 1 to 120 characters." });
+    await using var connection = new NpgsqlConnection(connectionString);
+    await connection.OpenAsync();
+    await using var command = new NpgsqlCommand(
+        "INSERT INTO students(name) VALUES (@name) RETURNING id", connection);
+    command.Parameters.AddWithValue("name", input.Name.Trim());
+    var id = await command.ExecuteScalarAsync();
+    return Results.Created($"/api/students/{id}", new {
+        id, name = input.Name.Trim(), saved = true, handledBy = "C# + PostgreSQL"
+    });
 });
 app.Run();
-record Student(string Name);
+record StudentRequest(string Name);
