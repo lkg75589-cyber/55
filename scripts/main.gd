@@ -29,7 +29,7 @@ func _ready() -> void:
 
     player = PlayerController.new()
     player.name = "Explorer"
-    player.position = Vector3(0.0, 0.12, 16.0)
+    player.position = Vector3(0.0, 0.12, 22.0)
     add_child(player)
     player.interact_requested.connect(_on_interact_requested)
     player.scan_requested.connect(_on_scan_requested)
@@ -69,7 +69,7 @@ func _start_expedition() -> void:
         return
     started = true
     hud.set_intro(false)
-    hud.show_message("SIGNAL ACQUIRED  //  EXPEDITION STARTED")
+    hud.show_message("تم الاتصال بالمحطة. ابدأ بفحص قطاع القيادة.")
     player.set_game_active(true)
 
 
@@ -82,13 +82,21 @@ func _on_interact_requested(target: Object) -> void:
 
     if progress < 0:
         var next_id := int(mission_director.call("get_next_relay_id"))
-        hud.show_message("POWER ROUTE LOCKED  //  NEXT RELAY: " + str(next_id).pad_zeros(2))
+        hud.show_message("المسار مقفل • فعّل المصفوفة رقم " + str(next_id).pad_zeros(2) + " أولاً")
         audio.play_locked()
         return
 
     target.call("activate")
     hud.set_progress(progress, 3)
-    hud.show_message("RELAY " + str(relay_id).pad_zeros(2) + "  //  GRID SYNCHRONIZED")
+    var clue := ""
+    match relay_id:
+        1:
+            clue = "سجل القطاع الغربي: لم يغادر أي فرد من الطاقم عبر بوابة الإخلاء."
+        2:
+            clue = "سجل القطاع الشرقي: مصدر الإشارة داخل المحطة، وليس من الفضاء."
+        3:
+            clue = "سجل القلب العميق: الأرشيف المركزي كان يرسل النداء قبل انقطاع الطاقة."
+    hud.show_message("تم تشغيل المصفوفة " + str(relay_id).pad_zeros(2) + "\n" + clue)
     audio.play_relay()
 
     if bool(mission_director.call("is_complete")):
@@ -108,7 +116,7 @@ func _on_scan_requested() -> void:
                 strength = float(signal_accelerator.call("CalculateStrength", distance, 38.0))
             relay.call("reveal", strength)
             visible_count += 1
-    hud.show_message("SCAN PULSE  //  " + str(visible_count) + " SIGNALS MAPPED")
+    hud.show_message("نبضة مسح: تم تحديد " + str(visible_count) + " إشارات قريبة")
     audio.play_scan()
 
 
