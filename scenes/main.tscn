@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/MissionDirector.cs" id="2_mission"]
+
+[node name="EchoesOfArcadia" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="MissionDirector" type="Node" parent="."]
+script = ExtResource("2_mission")

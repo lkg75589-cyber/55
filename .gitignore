@@ -1,0 +1,14 @@
+.godot/
+.mono/
+.export/
+build/
+bin/
+obj/
+.vs/
+.vscode/
+.idea/
+.DS_Store
+*.translation
+*.tmp
+native/cpp/build/
+tools/mission-route/target/
