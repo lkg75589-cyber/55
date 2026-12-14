@@ -26,6 +26,7 @@ func _ready() -> void:
     var root := Control.new()
     root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    root.layout_direction = Control.LAYOUT_DIRECTION_LTR
     add_child(root)
     _build_status_panel(root)
     _build_reticle(root)
@@ -36,7 +37,10 @@ func _ready() -> void:
 
 func _build_status_panel(root: Control) -> void:
     var panel := PanelContainer.new()
-    panel.position = Vector2(22.0, 20.0)
+    panel.anchor_left = 1.0
+    panel.anchor_right = 1.0
+    panel.offset_left = -352.0
+    panel.offset_right = -22.0
     panel.custom_minimum_size = Vector2(330.0, 94.0)
     panel.add_theme_stylebox_override("panel", _panel_style(Color(0.012, 0.042, 0.068, 0.84), Color(0.18, 0.62, 0.78, 0.72)))
     root.add_child(panel)
@@ -44,16 +48,22 @@ func _build_status_panel(root: Control) -> void:
     stack.add_theme_constant_override("separation", 5)
     panel.add_child(stack)
     var title := Label.new()
-    title.text = "A R C A D I A    /    ORBITAL ARCHIVE"
+    title.text = "أرشيف أركاديا / المحطة المدارية"
+    title.text_direction = Control.TEXT_DIRECTION_RTL
+    title.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
     title.add_theme_font_size_override("font_size", 15)
     title.add_theme_color_override("font_color", Color(0.55, 0.88, 1.0))
     stack.add_child(title)
     progress_label = Label.new()
+    progress_label.text_direction = Control.TEXT_DIRECTION_RTL
+    progress_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
     progress_label.add_theme_font_size_override("font_size", 18)
     progress_label.add_theme_color_override("font_color", Color(0.88, 0.96, 1.0))
     stack.add_child(progress_label)
     var sub := Label.new()
-    sub.text = "EXPEDITION 01     •     SECTOR A-07"
+    sub.text = "بعثة الإنقاذ ٠١ • القطاع المداري A-07"
+    sub.text_direction = Control.TEXT_DIRECTION_RTL
+    sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
     sub.add_theme_font_size_override("font_size", 11)
     sub.add_theme_color_override("font_color", Color(0.44, 0.62, 0.72))
     stack.add_child(sub)
@@ -87,6 +97,7 @@ func _build_prompts(root: Control) -> void:
     prompt_label.offset_top = -122.0
     prompt_label.offset_bottom = -82.0
     prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    prompt_label.text_direction = Control.TEXT_DIRECTION_RTL
     prompt_label.add_theme_font_size_override("font_size", 17)
     prompt_label.add_theme_color_override("font_color", Color(0.72, 0.95, 1.0))
     root.add_child(prompt_label)
@@ -98,6 +109,7 @@ func _build_prompts(root: Control) -> void:
     message_label.offset_top = -52.0
     message_label.offset_bottom = -20.0
     message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+    message_label.text_direction = Control.TEXT_DIRECTION_RTL
     message_label.add_theme_font_size_override("font_size", 14)
     message_label.add_theme_color_override("font_color", Color(0.52, 0.86, 0.96))
     root.add_child(message_label)
@@ -125,31 +137,36 @@ func _build_intro(root: Control) -> void:
     stack.add_theme_constant_override("separation", 18)
     panel.add_child(stack)
     var kicker := Label.new()
-    kicker.text = "DEEP ORBITAL ARCHIVE     /     EXPEDITION 01"
+    kicker.text = "ملف المهمة ٠١ / منطقة أركاديا"
+    kicker.text_direction = Control.TEXT_DIRECTION_RTL
     kicker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     kicker.add_theme_font_size_override("font_size", 14)
     kicker.add_theme_color_override("font_color", Color(0.28, 0.77, 0.95))
     stack.add_child(kicker)
     var title := Label.new()
-    title.text = "ECHOES OF ARCADIA"
+    title.text = "أصداء أركاديا"
+    title.text_direction = Control.TEXT_DIRECTION_RTL
     title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     title.add_theme_font_size_override("font_size", 43)
     title.add_theme_color_override("font_color", Color(0.9, 0.97, 1.0))
     stack.add_child(title)
     var subtitle := Label.new()
-    subtitle.text = "A silent station. Three failing relays.\nOne signal that should not exist."
+    subtitle.text = "عام ٢١٩٤: انقطع الاتصال بمحطة أركاديا بعد نداء استغاثة تكرّر سبع عشرة مرة.\nوصلتَ ضمن فريق إنقاذ، لكن المحطة خالية وسجلّ الطاقم ممسوح.\nهناك إشارة تنبعث من الأرشيف المغلق... وكأنها تعرف أنك وصلت."
+    subtitle.text_direction = Control.TEXT_DIRECTION_RTL
     subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     subtitle.add_theme_font_size_override("font_size", 18)
     subtitle.add_theme_color_override("font_color", Color(0.6, 0.76, 0.86))
     stack.add_child(subtitle)
     var mission := Label.new()
-    mission.text = "RESTORE THE POWER GRID  /  TRACE THE UNKNOWN SIGNAL"
+    mission.text = "مهمتك: أعد تشغيل مصفوفات الطاقة الثلاث، ثم افتح الأرشيف المركزي."
+    mission.text_direction = Control.TEXT_DIRECTION_RTL
     mission.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     mission.add_theme_font_size_override("font_size", 13)
     mission.add_theme_color_override("font_color", Color(0.33, 0.77, 0.87))
     stack.add_child(mission)
     var start_button := Button.new()
-    start_button.text = "BEGIN EXPEDITION"
+    start_button.text = "ابدأ الاستكشاف"
+    start_button.text_direction = Control.TEXT_DIRECTION_RTL
     start_button.custom_minimum_size = Vector2(300.0, 58.0)
     start_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
     start_button.add_theme_font_size_override("font_size", 17)
@@ -159,7 +176,8 @@ func _build_intro(root: Control) -> void:
     start_button.pressed.connect(func() -> void: start_requested.emit())
     stack.add_child(start_button)
     var controls := Label.new()
-    controls.text = "PC: WASD / MOUSE / SHIFT / SPACE / F / E    •    MOBILE: TOUCH CONTROLS"
+    controls.text = "العصا اليسرى للحركة • اسحب يمين الشاشة للنظر • استخدم للتفاعل"
+    controls.text_direction = Control.TEXT_DIRECTION_RTL
     controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     controls.add_theme_font_size_override("font_size", 11)
     controls.add_theme_color_override("font_color", Color(0.38, 0.56, 0.66))
@@ -190,10 +208,10 @@ func _build_touch_controls(root: Control) -> void:
     joystick.offset_bottom = -28.0
     joystick.direction_changed.connect(func(value: Vector2) -> void: movement_changed.emit(value))
     touch_controls.add_child(joystick)
-    _add_touch_button(touch_controls, "JUMP", -126.0, -205.0, 92.0, 78.0, func() -> void: jump_pressed.emit())
-    _add_touch_button(touch_controls, "SCAN", -228.0, -112.0, 92.0, 72.0, func() -> void: scan_pressed.emit())
-    _add_touch_button(touch_controls, "USE", -126.0, -112.0, 92.0, 72.0, func() -> void: interact_pressed.emit())
-    var sprint := _add_touch_button(touch_controls, "RUN", -228.0, -205.0, 92.0, 78.0, Callable())
+    _add_touch_button(touch_controls, "قفز ↑", -126.0, -205.0, 92.0, 78.0, func() -> void: jump_pressed.emit())
+    _add_touch_button(touch_controls, "مسح ⌖", -228.0, -112.0, 92.0, 72.0, func() -> void: scan_pressed.emit())
+    _add_touch_button(touch_controls, "استخدم ◎", -126.0, -112.0, 92.0, 72.0, func() -> void: interact_pressed.emit())
+    var sprint := _add_touch_button(touch_controls, "ركض ⚡", -228.0, -205.0, 92.0, 78.0, Callable())
     sprint.button_down.connect(func() -> void: sprint_changed.emit(true))
     sprint.button_up.connect(func() -> void: sprint_changed.emit(false))
 
@@ -209,6 +227,7 @@ func _add_touch_button(parent: Control, caption: String, offset_left: float, off
     button.offset_right = offset_left + width
     button.offset_top = offset_top
     button.offset_bottom = offset_top + height
+    button.text_direction = Control.TEXT_DIRECTION_RTL
     button.add_theme_font_size_override("font_size", 13)
     button.add_theme_color_override("font_color", Color(0.9, 0.97, 1.0))
     button.add_theme_stylebox_override("normal", _panel_style(Color(0.02, 0.12, 0.18, 0.78), Color(0.2, 0.7, 0.86, 0.8)))
@@ -233,7 +252,7 @@ func _panel_style(fill: Color, border_color: Color) -> StyleBoxFlat:
 
 
 func set_progress(restored: int, total: int) -> void:
-    progress_label.text = "POWER GRID     %02d / %02d ONLINE" % [restored, total]
+    progress_label.text = "⚡ الطاقة   %02d / %02d" % [restored, total]
 
 
 func set_prompt(value: String) -> void:
@@ -263,13 +282,15 @@ func show_complete() -> void:
     stack.add_theme_constant_override("separation", 20)
     panel.add_child(stack)
     var title := Label.new()
-    title.text = "SIGNAL RESTORED"
+    title.text = "تمت استعادة الإشارة"
+    title.text_direction = Control.TEXT_DIRECTION_RTL
     title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     title.add_theme_font_size_override("font_size", 38)
     title.add_theme_color_override("font_color", Color(0.54, 1.0, 0.83))
     stack.add_child(title)
     var detail := Label.new()
-    detail.text = "All three relays are online.\nThe Arcadia archive is responding."
+    detail.text = "تم تشغيل مصفوفات الطاقة الثلاث.\nالأرشيف المركزي يستجيب الآن... لكن مصدر الإشارة ما زال مجهولاً."
+    detail.text_direction = Control.TEXT_DIRECTION_RTL
     detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     detail.add_theme_font_size_override("font_size", 18)
     detail.add_theme_color_override("font_color", Color(0.72, 0.88, 0.9))
