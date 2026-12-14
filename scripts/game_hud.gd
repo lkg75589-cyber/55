@@ -8,8 +8,8 @@ signal sprint_changed(active: bool)
 signal scan_pressed
 signal interact_pressed
 
-const VirtualJoystick = preload("res://scripts/virtual_joystick.gd")
-const TouchLookArea = preload("res://scripts/touch_look_area.gd")
+const VirtualJoystickScript = preload("res://scripts/virtual_joystick.gd")
+const TouchLookAreaScript = preload("res://scripts/touch_look_area.gd")
 
 var progress_label: Label
 var prompt_label: Label
@@ -172,14 +172,14 @@ func _build_touch_controls(root: Control) -> void:
     touch_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE
     touch_controls.visible = false
     root.add_child(touch_controls)
-    var look_area := TouchLookArea.new()
+    var look_area := TouchLookAreaScript.new()
     look_area.anchor_left = 0.43
     look_area.anchor_right = 1.0
     look_area.anchor_top = 0.08
     look_area.anchor_bottom = 0.76
     look_area.look_delta.connect(func(value: Vector2) -> void: look_changed.emit(value))
     touch_controls.add_child(look_area)
-    var joystick := VirtualJoystick.new()
+    var joystick := VirtualJoystickScript.new()
     joystick.anchor_left = 0.0
     joystick.anchor_top = 1.0
     joystick.anchor_right = 0.0
