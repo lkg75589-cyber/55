@@ -208,12 +208,12 @@ func _build_overhead_structure() -> void:
 
 
 func _build_control_consoles() -> void:
-    _build_console(Vector3(-12.0, 0.0, -8.0), "COMMAND")
-    _build_console(Vector3(12.0, 0.0, -8.0), "COMMS")
-    _build_console(Vector3(-17.0, 0.0, -42.0), "LIFE SUPPORT")
-    _build_console(Vector3(17.0, 0.0, -42.0), "NAVIGATION")
-    _build_console(Vector3(-16.0, 0.0, -82.0), "CARGO CONTROL")
-    _build_console(Vector3(16.0, 0.0, -82.0), "ARCHIVE ACCESS")
+    _build_console(Vector3(-12.0, 0.0, -8.0), "القيادة")
+    _build_console(Vector3(12.0, 0.0, -8.0), "الاتصالات")
+    _build_console(Vector3(-17.0, 0.0, -42.0), "دعم الحياة")
+    _build_console(Vector3(17.0, 0.0, -42.0), "الملاحة")
+    _build_console(Vector3(-16.0, 0.0, -82.0), "إدارة المخازن")
+    _build_console(Vector3(16.0, 0.0, -82.0), "بوابة الأرشيف")
 
 
 func _build_console(position: Vector3, label_text: String) -> void:
@@ -229,6 +229,7 @@ func _build_console(position: Vector3, label_text: String) -> void:
     label.text = label_text
     label.position = Vector3(0.0, 2.0, -0.42)
     label.font_size = 22
+    label.text_direction = TextServer.DIRECTION_RTL
     label.modulate = Color(0.5, 0.86, 1.0)
     label.outline_size = 6
     console.add_child(label)
@@ -366,9 +367,10 @@ func _build_relays() -> void:
         relay.add_child(pulse_light)
 
         var label := Label3D.new()
-        label.text = "POWER NODE  %02d" % int(item.get("id", 0))
+        label.text = str(item.get("name", "مصفوفة الطاقة"))
         label.position = Vector3(0.0, 4.0, 0.0)
-        label.font_size = 30
+        label.font_size = 26
+        label.text_direction = TextServer.DIRECTION_RTL
         label.modulate = Color(0.55, 0.84, 1.0)
         label.outline_size = 8
         relay.add_child(label)
