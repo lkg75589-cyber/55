@@ -7,7 +7,7 @@ on:
       - game/echoes-of-arcadia
     paths:
       - "project.godot"
-      - ".export_presets.cfg"
+      - "export_presets.cfg"
       - "EchoesOfArcadia.csproj"
       - "global.json"
       - "scenes/**"

@@ -1,125 +1,235 @@
 extends CanvasLayer
 
+signal start_requested
+signal movement_changed(direction: Vector2)
+signal look_changed(relative: Vector2)
+signal jump_pressed
+signal sprint_changed(active: bool)
+signal scan_pressed
+signal interact_pressed
+
+const VirtualJoystick = preload("res://scripts/virtual_joystick.gd")
+const TouchLookArea = preload("res://scripts/touch_look_area.gd")
+
 var progress_label: Label
 var prompt_label: Label
 var message_label: Label
 var intro_overlay: ColorRect
 var intro_center: CenterContainer
+var touch_controls: Control
 var message_timer: Timer
+var mobile_device := false
 
 
 func _ready() -> void:
+    mobile_device = OS.has_feature("android") or OS.has_feature("ios") or DisplayServer.is_touchscreen_available()
     var root := Control.new()
     root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     root.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(root)
+    _build_status_panel(root)
+    _build_reticle(root)
+    _build_prompts(root)
+    _build_intro(root)
+    _build_touch_controls(root)
 
-    var title_label := Label.new()
-    title_label.text = "ARCADIA  //  ORBITAL EXPEDITION"
-    title_label.position = Vector2(30.0, 24.0)
-    title_label.add_theme_font_size_override("font_size", 19)
-    title_label.add_theme_color_override("font_color", Color(0.64, 0.84, 0.96))
-    root.add_child(title_label)
 
+func _build_status_panel(root: Control) -> void:
+    var panel := PanelContainer.new()
+    panel.position = Vector2(22.0, 20.0)
+    panel.custom_minimum_size = Vector2(330.0, 94.0)
+    panel.add_theme_stylebox_override("panel", _panel_style(Color(0.012, 0.042, 0.068, 0.84), Color(0.18, 0.62, 0.78, 0.72)))
+    root.add_child(panel)
+    var stack := VBoxContainer.new()
+    stack.add_theme_constant_override("separation", 5)
+    panel.add_child(stack)
+    var title := Label.new()
+    title.text = "A R C A D I A    /    ORBITAL ARCHIVE"
+    title.add_theme_font_size_override("font_size", 15)
+    title.add_theme_color_override("font_color", Color(0.55, 0.88, 1.0))
+    stack.add_child(title)
     progress_label = Label.new()
-    progress_label.position = Vector2(30.0, 58.0)
-    progress_label.add_theme_font_size_override("font_size", 16)
-    progress_label.add_theme_color_override("font_color", Color(0.72, 0.93, 1.0))
-    root.add_child(progress_label)
+    progress_label.add_theme_font_size_override("font_size", 18)
+    progress_label.add_theme_color_override("font_color", Color(0.88, 0.96, 1.0))
+    stack.add_child(progress_label)
+    var sub := Label.new()
+    sub.text = "EXPEDITION 01     •     SECTOR A-07"
+    sub.add_theme_font_size_override("font_size", 11)
+    sub.add_theme_color_override("font_color", Color(0.44, 0.62, 0.72))
+    stack.add_child(sub)
 
-    var center_mark := Label.new()
-    center_mark.text = "＋"
-    center_mark.set_anchors_preset(Control.PRESET_CENTER)
-    center_mark.position = Vector2(-13.0, -20.0)
-    center_mark.size = Vector2(26.0, 40.0)
-    center_mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    center_mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-    center_mark.add_theme_font_size_override("font_size", 24)
-    center_mark.add_theme_color_override("font_color", Color(0.78, 0.95, 1.0))
-    root.add_child(center_mark)
 
+func _build_reticle(root: Control) -> void:
+    var reticle := Control.new()
+    reticle.set_anchors_preset(Control.PRESET_CENTER)
+    reticle.position = Vector2(-12.0, -12.0)
+    reticle.size = Vector2(24.0, 24.0)
+    reticle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    root.add_child(reticle)
+    var horizontal := ColorRect.new()
+    horizontal.position = Vector2(2.0, 11.0)
+    horizontal.size = Vector2(20.0, 2.0)
+    horizontal.color = Color(0.72, 0.94, 1.0, 0.92)
+    reticle.add_child(horizontal)
+    var vertical := ColorRect.new()
+    vertical.position = Vector2(11.0, 2.0)
+    vertical.size = Vector2(2.0, 20.0)
+    vertical.color = Color(0.72, 0.94, 1.0, 0.92)
+    reticle.add_child(vertical)
+
+
+func _build_prompts(root: Control) -> void:
     prompt_label = Label.new()
-    prompt_label.anchor_left = 0.0
-    prompt_label.anchor_right = 1.0
+    prompt_label.anchor_left = 0.2
+    prompt_label.anchor_right = 0.8
     prompt_label.anchor_top = 1.0
     prompt_label.anchor_bottom = 1.0
-    prompt_label.offset_top = -104.0
-    prompt_label.offset_bottom = -64.0
+    prompt_label.offset_top = -122.0
+    prompt_label.offset_bottom = -82.0
     prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    prompt_label.add_theme_font_size_override("font_size", 18)
+    prompt_label.add_theme_font_size_override("font_size", 17)
     prompt_label.add_theme_color_override("font_color", Color(0.72, 0.95, 1.0))
     root.add_child(prompt_label)
-
     message_label = Label.new()
-    message_label.anchor_left = 1.0
-    message_label.anchor_right = 1.0
+    message_label.anchor_left = 0.32
+    message_label.anchor_right = 0.97
     message_label.anchor_top = 1.0
     message_label.anchor_bottom = 1.0
-    message_label.offset_left = -500.0
-    message_label.offset_right = -28.0
-    message_label.offset_top = -54.0
-    message_label.offset_bottom = -22.0
+    message_label.offset_top = -52.0
+    message_label.offset_bottom = -20.0
     message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-    message_label.add_theme_font_size_override("font_size", 15)
-    message_label.add_theme_color_override("font_color", Color(0.52, 0.81, 0.91))
+    message_label.add_theme_font_size_override("font_size", 14)
+    message_label.add_theme_color_override("font_color", Color(0.52, 0.86, 0.96))
     root.add_child(message_label)
-
     message_timer = Timer.new()
     message_timer.one_shot = true
     message_timer.wait_time = 3.2
-    message_timer.timeout.connect(_clear_message)
+    message_timer.timeout.connect(func() -> void: message_label.text = "")
     add_child(message_timer)
 
+
+func _build_intro(root: Control) -> void:
     intro_overlay = ColorRect.new()
     intro_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    intro_overlay.color = Color(0.008, 0.018, 0.034, 0.92)
-    intro_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    intro_overlay.color = Color(0.006, 0.016, 0.03, 0.94)
+    intro_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
     root.add_child(intro_overlay)
-
     intro_center = CenterContainer.new()
     intro_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     intro_overlay.add_child(intro_center)
-
-    var intro_stack := VBoxContainer.new()
-    intro_stack.custom_minimum_size = Vector2(620.0, 270.0)
-    intro_stack.add_theme_constant_override("separation", 16)
-    intro_center.add_child(intro_stack)
-
+    var panel := PanelContainer.new()
+    panel.custom_minimum_size = Vector2(720.0, 390.0)
+    panel.add_theme_stylebox_override("panel", _panel_style(Color(0.012, 0.038, 0.06, 0.97), Color(0.16, 0.58, 0.78, 0.85)))
+    intro_center.add_child(panel)
+    var stack := VBoxContainer.new()
+    stack.add_theme_constant_override("separation", 18)
+    panel.add_child(stack)
     var kicker := Label.new()
-    kicker.text = "DEEP ORBITAL ARCHIVE  //  EXPEDITION 01"
+    kicker.text = "DEEP ORBITAL ARCHIVE     /     EXPEDITION 01"
     kicker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     kicker.add_theme_font_size_override("font_size", 14)
     kicker.add_theme_color_override("font_color", Color(0.28, 0.77, 0.95))
-    intro_stack.add_child(kicker)
-
+    stack.add_child(kicker)
     var title := Label.new()
     title.text = "ECHOES OF ARCADIA"
     title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    title.add_theme_font_size_override("font_size", 42)
-    title.add_theme_color_override("font_color", Color(0.88, 0.95, 1.0))
-    intro_stack.add_child(title)
-
+    title.add_theme_font_size_override("font_size", 43)
+    title.add_theme_color_override("font_color", Color(0.9, 0.97, 1.0))
+    stack.add_child(title)
     var subtitle := Label.new()
-    subtitle.text = "A silent station. Three failing relays. One signal that should not exist."
+    subtitle.text = "A silent station. Three failing relays.\nOne signal that should not exist."
     subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD
-    subtitle.add_theme_font_size_override("font_size", 17)
-    subtitle.add_theme_color_override("font_color", Color(0.58, 0.72, 0.82))
-    intro_stack.add_child(subtitle)
-
+    subtitle.add_theme_font_size_override("font_size", 18)
+    subtitle.add_theme_color_override("font_color", Color(0.6, 0.76, 0.86))
+    stack.add_child(subtitle)
+    var mission := Label.new()
+    mission.text = "RESTORE THE POWER GRID  /  TRACE THE UNKNOWN SIGNAL"
+    mission.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    mission.add_theme_font_size_override("font_size", 13)
+    mission.add_theme_color_override("font_color", Color(0.33, 0.77, 0.87))
+    stack.add_child(mission)
+    var start_button := Button.new()
+    start_button.text = "BEGIN EXPEDITION"
+    start_button.custom_minimum_size = Vector2(300.0, 58.0)
+    start_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+    start_button.add_theme_font_size_override("font_size", 17)
+    start_button.add_theme_color_override("font_color", Color(0.92, 0.98, 1.0))
+    start_button.add_theme_stylebox_override("normal", _panel_style(Color(0.035, 0.28, 0.39, 0.96), Color(0.2, 0.8, 0.98, 0.95)))
+    start_button.add_theme_stylebox_override("hover", _panel_style(Color(0.05, 0.38, 0.5, 0.98), Color(0.45, 0.91, 1.0, 1.0)))
+    start_button.pressed.connect(func() -> void: start_requested.emit())
+    stack.add_child(start_button)
     var controls := Label.new()
-    controls.text = "W A S D  MOVE     SHIFT  SPRINT     SPACE  JUMP\nMOUSE  LOOK     F  SCAN     E  INTERACT"
+    controls.text = "PC: WASD / MOUSE / SHIFT / SPACE / F / E    •    MOBILE: TOUCH CONTROLS"
     controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    controls.add_theme_font_size_override("font_size", 14)
-    controls.add_theme_color_override("font_color", Color(0.64, 0.82, 0.9))
-    intro_stack.add_child(controls)
+    controls.add_theme_font_size_override("font_size", 11)
+    controls.add_theme_color_override("font_color", Color(0.38, 0.56, 0.66))
+    stack.add_child(controls)
 
-    var start_label := Label.new()
-    start_label.text = "PRESS ENTER TO BEGIN"
-    start_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    start_label.add_theme_font_size_override("font_size", 16)
-    start_label.add_theme_color_override("font_color", Color(0.3, 0.88, 0.97))
-    intro_stack.add_child(start_label)
+
+func _build_touch_controls(root: Control) -> void:
+    touch_controls = Control.new()
+    touch_controls.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    touch_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    touch_controls.visible = false
+    root.add_child(touch_controls)
+    var look_area := TouchLookArea.new()
+    look_area.anchor_left = 0.43
+    look_area.anchor_right = 1.0
+    look_area.anchor_top = 0.08
+    look_area.anchor_bottom = 0.76
+    look_area.look_delta.connect(func(value: Vector2) -> void: look_changed.emit(value))
+    touch_controls.add_child(look_area)
+    var joystick := VirtualJoystick.new()
+    joystick.anchor_left = 0.0
+    joystick.anchor_top = 1.0
+    joystick.anchor_right = 0.0
+    joystick.anchor_bottom = 1.0
+    joystick.offset_left = 28.0
+    joystick.offset_top = -198.0
+    joystick.offset_right = 198.0
+    joystick.offset_bottom = -28.0
+    joystick.direction_changed.connect(func(value: Vector2) -> void: movement_changed.emit(value))
+    touch_controls.add_child(joystick)
+    _add_touch_button(touch_controls, "JUMP", -126.0, -205.0, 92.0, 78.0, func() -> void: jump_pressed.emit())
+    _add_touch_button(touch_controls, "SCAN", -228.0, -112.0, 92.0, 72.0, func() -> void: scan_pressed.emit())
+    _add_touch_button(touch_controls, "USE", -126.0, -112.0, 92.0, 72.0, func() -> void: interact_pressed.emit())
+    var sprint := _add_touch_button(touch_controls, "RUN", -228.0, -205.0, 92.0, 78.0, Callable())
+    sprint.button_down.connect(func() -> void: sprint_changed.emit(true))
+    sprint.button_up.connect(func() -> void: sprint_changed.emit(false))
+
+
+func _add_touch_button(parent: Control, caption: String, offset_left: float, offset_top: float, width: float, height: float, action: Callable) -> Button:
+    var button := Button.new()
+    button.text = caption
+    button.anchor_left = 1.0
+    button.anchor_right = 1.0
+    button.anchor_top = 1.0
+    button.anchor_bottom = 1.0
+    button.offset_left = offset_left
+    button.offset_right = offset_left + width
+    button.offset_top = offset_top
+    button.offset_bottom = offset_top + height
+    button.add_theme_font_size_override("font_size", 13)
+    button.add_theme_color_override("font_color", Color(0.9, 0.97, 1.0))
+    button.add_theme_stylebox_override("normal", _panel_style(Color(0.02, 0.12, 0.18, 0.78), Color(0.2, 0.7, 0.86, 0.8)))
+    button.add_theme_stylebox_override("pressed", _panel_style(Color(0.04, 0.32, 0.42, 0.94), Color(0.5, 0.92, 1.0, 1.0)))
+    if action.is_valid():
+        button.pressed.connect(action)
+    parent.add_child(button)
+    return button
+
+
+func _panel_style(fill: Color, border_color: Color) -> StyleBoxFlat:
+    var style := StyleBoxFlat.new()
+    style.bg_color = fill
+    style.border_color = border_color
+    style.set_border_width_all(1)
+    style.set_corner_radius_all(12)
+    style.content_margin_left = 18.0
+    style.content_margin_right = 18.0
+    style.content_margin_top = 12.0
+    style.content_margin_bottom = 12.0
+    return style
 
 
 func set_progress(restored: int, total: int) -> void:
@@ -132,6 +242,7 @@ func set_prompt(value: String) -> void:
 
 func set_intro(show: bool) -> void:
     intro_overlay.visible = show
+    touch_controls.visible = mobile_device and not show
 
 
 func show_message(value: String) -> void:
@@ -139,33 +250,27 @@ func show_message(value: String) -> void:
     message_timer.start()
 
 
-func _clear_message() -> void:
-    message_label.text = ""
-
-
 func show_complete() -> void:
     intro_overlay.visible = true
     touch_controls.visible = false
-    intro_overlay.color = Color(0.008, 0.035, 0.045, 0.94)
     for child in intro_center.get_children():
         child.queue_free()
-
+    var panel := PanelContainer.new()
+    panel.custom_minimum_size = Vector2(640.0, 250.0)
+    panel.add_theme_stylebox_override("panel", _panel_style(Color(0.008, 0.045, 0.05, 0.98), Color(0.25, 0.9, 0.72, 0.9)))
+    intro_center.add_child(panel)
     var stack := VBoxContainer.new()
-    stack.custom_minimum_size = Vector2(620.0, 220.0)
-    stack.add_theme_constant_override("separation", 18)
-    intro_center.add_child(stack)
-
+    stack.add_theme_constant_override("separation", 20)
+    panel.add_child(stack)
     var title := Label.new()
     title.text = "SIGNAL RESTORED"
     title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    title.add_theme_font_size_override("font_size", 40)
+    title.add_theme_font_size_override("font_size", 38)
     title.add_theme_color_override("font_color", Color(0.54, 1.0, 0.83))
     stack.add_child(title)
-
     var detail := Label.new()
-    detail.text = "All three relays are online. The Arcadia archive is responding."
+    detail.text = "All three relays are online.\nThe Arcadia archive is responding."
     detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    detail.autowrap_mode = TextServer.AUTOWRAP_WORD
     detail.add_theme_font_size_override("font_size", 18)
     detail.add_theme_color_override("font_color", Color(0.72, 0.88, 0.9))
     stack.add_child(detail)

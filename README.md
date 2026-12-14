@@ -1,6 +1,6 @@
 # ECHOES OF ARCADIA
 
-**A first-person science-fiction exploration game prototype built with Godot 4.8.**
+**A first-person science-fiction exploration prototype built with Godot 4.8.**
 
 A silent orbital station hangs above an ocean world. Its power grid has failed, three relay arrays are offline, and a repeating signal is coming from somewhere inside the station. Explore the deck, scan the environment, restore the relays in the calculated route, and bring the archive back online.
 
@@ -39,9 +39,9 @@ The standard Godot editor without .NET cannot compile the C# mission director.
 
 ## Android APK
 
-An Android export preset is included in `.export_presets.cfg`. The GitHub Actions workflow **Build Android APK** builds an ARM64 debug-signed APK and uploads it as the workflow artifact `echoes-of-arcadia-android-apk`.
+The root-level `export_presets.cfg` file contains an Android ARM64 debug export preset. The GitHub Actions workflow **Build Android APK** builds and verifies an APK, then uploads it as the workflow artifact `echoes-of-arcadia-android-apk`.
 
-The APK is intended for direct device testing, not Google Play publication. Android export for Godot C# projects is currently documented by Godot as experimental; the workflow validates the actual export before uploading the file.
+The APK is intended for direct device testing, not Google Play publication. Android export for Godot C# projects is experimental, so the workflow validates the actual export before uploading the file.
 
 ## Five cooperating technologies
 
@@ -55,23 +55,6 @@ The APK is intended for direct device testing, not Google Play publication. Andr
 
 The shared mission contract is JSON: Rust creates route data, C# reads it, and GDScript uses the mission director at runtime. The C++ accelerator remains an optional native extension and is not required to play the current build.
 
-### Rebuild the route
-
-Install Rust, then run from the repository root:
-
-```bash
-cargo run --manifest-path tools/mission-route/Cargo.toml -- data/mission_manifest.json data/mission_route.json
-```
-
-### Build the optional C++ module
-
-Install CMake and a C++17 compiler, then run:
-
-```bash
-cmake -S native/cpp -B native/cpp/build
-cmake --build native/cpp/build --config Release
-```
-
 ## Project status
 
-This is an expanding playable prototype, not a finished commercial release. Character animation, authored 3D art, deeper exploration, sound variation, save data, accessibility options, and performance profiling on a range of Android devices remain future production work.
+This is an expanding playable prototype, not a finished commercial release. Authored 3D art, richer exploration, save data, accessibility options, and performance profiling on a range of Android devices remain future production work.
