@@ -42,7 +42,7 @@ func _update_stick(local_position: Vector2) -> void:
     var center := size * 0.5
     var offset := local_position - center
     _knob_position = offset.limit_length(_radius)
-    _direction = Vector2(_knob_position.x / _radius, -_knob_position.y / _radius)
+    _direction = Vector2(_knob_position.x / _radius, _knob_position.y / _radius)
     if _direction.length() < 0.12:
         _direction = Vector2.ZERO
     else:
